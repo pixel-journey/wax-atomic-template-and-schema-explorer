@@ -10,6 +10,7 @@ import type { AtomicSchema, AtomicTemplate } from '../examples/types';
 
 export default function AtomicTemplateSchemaExplorer() {
   const [collection, setCollection] = useState('pixeljourney');
+  const [origin, setOrigin] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [schemas, setSchemas] = useState<AtomicSchema[]>([]);
@@ -21,9 +22,10 @@ export default function AtomicTemplateSchemaExplorer() {
     setError(null);
     setMeta(null);
     try {
+      const base = origin.trim() || undefined;
       const [s, t] = await Promise.all([
-        fetchCollectionSchemas(collection, { limit: 30 }),
-        fetchCollectionTemplates(collection, { limit: 24 }),
+        fetchCollectionSchemas(collection, { limit: 30, atomicBase: base }),
+        fetchCollectionTemplates(collection, { limit: 24, atomicBase: base }),
       ]);
       setSchemas(s.schemas);
       setTemplates(t.templates);
@@ -40,7 +42,7 @@ export default function AtomicTemplateSchemaExplorer() {
     } finally {
       setLoading(false);
     }
-  }, [collection]);
+  }, [collection, origin]);
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white p-6">
@@ -52,21 +54,29 @@ export default function AtomicTemplateSchemaExplorer() {
           Pixel Journey · Live AtomicAssets (AtomicHub indexer path) · Read-only
         </div>
 
-        <div className="border border-white/10 bg-black/40 p-4 rounded-2xl mb-6 flex flex-col sm:flex-row gap-3">
-          <input
-            value={collection}
-            onChange={(e) => setCollection(e.target.value)}
-            className="flex-1 bg-black/60 border border-white/10 px-4 py-3 rounded-xl font-mono text-sm"
-            placeholder="collection_name"
-          />
-          <button
-            type="button"
-            onClick={runLive}
-            disabled={loading}
-            className="px-6 py-3 rounded-xl bg-sky-600 text-sm font-medium disabled:opacity-50"
-          >
-            {loading ? 'Fetching…' : 'Load live'}
-          </button>
+        <div className="border border-white/10 bg-black/40 p-4 rounded-2xl mb-6 flex flex-col gap-3">
+          <div className="flex flex-col sm:flex-row gap-3">
+            <input
+              value={collection}
+              onChange={(e) => setCollection(e.target.value)}
+              className="flex-1 bg-black/60 border border-white/10 px-4 py-3 rounded-xl font-mono text-sm"
+              placeholder="collection_name"
+            />
+            <input
+              value={origin}
+              onChange={(e) => setOrigin(e.target.value)}
+              className="flex-1 bg-black/60 border border-white/10 px-4 py-3 rounded-xl font-mono text-sm"
+              placeholder="Custom Atomic origin (optional)"
+            />
+            <button
+              type="button"
+              onClick={runLive}
+              disabled={loading}
+              className="px-6 py-3 rounded-xl bg-sky-600 text-sm font-medium disabled:opacity-50"
+            >
+              {loading ? 'Fetching…' : 'Load live'}
+            </button>
+          </div>
         </div>
 
         {error && (
@@ -148,6 +158,7 @@ export default function AtomicTemplateSchemaExplorer() {
         <p className="mt-8 text-xs opacity-60">
           Data path matches AtomicHub: public AtomicAssets API. Pure validators in{' '}
           <code className="text-emerald-400/80">schemaFormats.ts</code> stay offline.
+          Custom origin is https without a path.
         </p>
       </div>
     </div>
