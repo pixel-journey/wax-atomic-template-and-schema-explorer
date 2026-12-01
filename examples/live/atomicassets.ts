@@ -4,8 +4,10 @@
  */
 
 import type { AtomicSchema, AtomicTemplate, SchemaAttribute } from "../types";
+import { ATOMIC_ORIGINS, schemasUrl, templatesUrl } from "./origins";
 
-export const DEFAULT_ATOMIC = "https://wax.api.atomicassets.io";
+export const DEFAULT_ATOMIC = ATOMIC_ORIGINS[0];
+export { ATOMIC_ORIGINS };
 
 interface RawSchema {
   schema_name?: string;
@@ -56,14 +58,13 @@ export async function fetchCollectionSchemas(
   collection: string,
   options: { atomicBase?: string; limit?: number; signal?: AbortSignal } = {}
 ): Promise<{ schemas: AtomicSchema[]; source: string }> {
-  const base = (options.atomicBase || DEFAULT_ATOMIC).replace(/\/$/, "");
-  const name = collection.trim().toLowerCase();
-  if (!name) throw new Error("Collection required");
+  const custom = options.atomicBase?.trim();
+  const origin = custom || DEFAULT_ATOMIC;
   const limit = options.limit ?? 50;
-  const url = `${base}/atomicassets/v1/schemas?collection_name=${encodeURIComponent(
-    name
-  )}&limit=${limit}`;
-  const res = await fetch(url, {
+  const built = schemasUrl(origin, collection, limit);
+  if (!built.ok) throw new Error(built.reason);
+
+  const res = await fetch(built.url, {
     signal: options.signal,
     headers: { Accept: "application/json" },
   });
@@ -75,21 +76,20 @@ export async function fetchCollectionSchemas(
     const s = mapSchema(row);
     if (s) schemas.push(s);
   }
-  return { schemas, source: url };
+  return { schemas, source: built.url };
 }
 
 export async function fetchCollectionTemplates(
   collection: string,
   options: { atomicBase?: string; limit?: number; signal?: AbortSignal } = {}
 ): Promise<{ templates: AtomicTemplate[]; source: string }> {
-  const base = (options.atomicBase || DEFAULT_ATOMIC).replace(/\/$/, "");
-  const name = collection.trim().toLowerCase();
-  if (!name) throw new Error("Collection required");
+  const custom = options.atomicBase?.trim();
+  const origin = custom || DEFAULT_ATOMIC;
   const limit = options.limit ?? 40;
-  const url = `${base}/atomicassets/v1/templates?collection_name=${encodeURIComponent(
-    name
-  )}&limit=${limit}&order=desc&sort=created`;
-  const res = await fetch(url, {
+  const built = templatesUrl(origin, collection, limit);
+  if (!built.ok) throw new Error(built.reason);
+
+  const res = await fetch(built.url, {
     signal: options.signal,
     headers: { Accept: "application/json" },
   });
@@ -101,5 +101,5 @@ export async function fetchCollectionTemplates(
     const t = mapTemplate(row);
     if (t) templates.push(t);
   }
-  return { templates, source: url };
+  return { templates, source: built.url };
 }
