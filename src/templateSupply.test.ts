@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { previewDeleteTemplate, previewLockTemplate, previewReduceMax } from "./templateSupply";
+import { previewDeleteTemplate, previewLockTemplate, previewReduceMax, roomToMint } from "./templateSupply";
 
 describe("template supply", () => {
   it("deletes only an empty template", () => {
@@ -53,5 +53,24 @@ describe("template supply", () => {
       ok: false,
       reason: "The new max supply must be lower than the existing max supply",
     });
+  });
+
+  it("room is 8 under a max of 10, 0 when full, and null when max is infinite", () => {
+    expect(roomToMint({ issuedSupply: 2, maxSupply: 10 })).toEqual({
+      ok: true,
+      infinite: false,
+      room: 8,
+    });
+    expect(roomToMint({ issuedSupply: 4, maxSupply: 4 })).toEqual({
+      ok: true,
+      infinite: false,
+      room: 0,
+    });
+    expect(roomToMint({ issuedSupply: 4, maxSupply: 0 })).toEqual({
+      ok: true,
+      infinite: true,
+      room: null,
+    });
+    expect(roomToMint(null).ok).toBe(false);
   });
 });
