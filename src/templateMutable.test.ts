@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { previewDisplayName, previewSetTemplateData } from "./templateMutable";
+import { isWriteEffect, previewDisplayName, previewSetTemplateData } from "./templateMutable";
 
 const row = { templateExists: true, schemaExists: true, hasMutableRow: false, valueCount: 1, displayName: "Pixal" };
 
@@ -14,10 +14,14 @@ describe("template mutable data", () => {
   });
 
   it("emplaces, modifies, erases, or leaves the row alone", () => {
-    expect(previewSetTemplateData(row).effect).toBe("emplace");
+    const emplace = previewSetTemplateData(row);
+    expect(emplace.ok && emplace.effect).toBe("emplace");
+    if (emplace.ok) expect(isWriteEffect(emplace.effect)).toBe(true);
     expect(previewSetTemplateData({ ...row, hasMutableRow: true }).effect).toBe("modify");
     expect(previewSetTemplateData({ ...row, hasMutableRow: true, valueCount: 0 }).effect).toBe("erase");
-    expect(previewSetTemplateData({ ...row, valueCount: 0 }).effect).toBe("unchanged");
+    const unchanged = previewSetTemplateData({ ...row, valueCount: 0 });
+    expect(unchanged.ok && unchanged.effect).toBe("unchanged");
+    if (unchanged.ok) expect(isWriteEffect(unchanged.effect)).toBe(false);
   });
 
   it("refuses a missing template before it looks at the data", () => {
