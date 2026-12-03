@@ -36,3 +36,8 @@ export function previewSetTemplateData(input: {
   if (input.valueCount === 0) return { ok: true, action: "settempldata", effect: "erase" };
   return { ok: true, action: "settempldata", effect: "modify" };
 }
+
+/** True when the effect mutates state (emplace, modify, or erase). */
+export function isWriteEffect(effect: MutableEffect): boolean {
+  return effect === "emplace" || effect === "modify" || effect === "erase";
+}
