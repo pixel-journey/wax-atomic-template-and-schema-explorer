@@ -25,6 +25,12 @@ function typeOk(type: string): boolean {
   return /^(?:int|uint|fixed)(?:8|16|32|64)$/.test(rest);
 }
 
+/** True when type is a single-level vector (ends with [] and base is valid). */
+export function isVectorType(type: string): boolean {
+  if (!type.endsWith("[]")) return false;
+  return typeOk(type);
+}
+
 export function previewSchemaFormat(lines: readonly FormatLine[]): FormatResult {
   const seen = new Set<string>();
   let foundName = false;
@@ -47,4 +53,9 @@ export function previewSchemaFormat(lines: readonly FormatLine[]): FormatResult 
     };
   }
   return { ok: true, action: "check_format", lines: lines.length };
+}
+
+/** Count of vector-typed lines in an already-validated format. */
+export function vectorFieldCount(lines: readonly FormatLine[]): number {
+  return lines.filter((line) => isVectorType(line.type)).length;
 }
