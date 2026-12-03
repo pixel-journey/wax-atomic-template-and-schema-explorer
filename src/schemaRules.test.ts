@@ -20,6 +20,14 @@ describe("schema and template rules", () => {
     expect(result).toEqual({ ok: true, written: ["name", "img"], dropped: ["rarity"] });
   });
 
+  it("an empty next list drops every current field", () => {
+    expect(previewSetSchemaTypes(["name", "img"], [])).toEqual({
+      ok: true,
+      written: [],
+      dropped: ["name", "img"],
+    });
+  });
+
   it("refuses a type that is not in the current format", () => {
     expect(previewSetSchemaTypes(["name"], ["name", "video"])).toEqual({
       ok: false,
