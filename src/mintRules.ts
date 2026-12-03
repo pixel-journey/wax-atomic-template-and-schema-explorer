@@ -51,6 +51,23 @@ export function previewMint(input: {
   return { ok: true, action: "mintasset", nextIssued };
 }
 
+/** Issues still allowed. maxSupply 0 is infinite, so left is null. */
+export function mintsUntilCap(
+  template: MintTemplate
+): { ok: false; reason: string } | { ok: true; infinite: boolean; left: number | null } {
+  if (!Number.isInteger(template.issuedSupply) || !Number.isInteger(template.maxSupply)) {
+    return { ok: false, reason: "supply must be an integer" };
+  }
+  if (template.issuedSupply < 0 || template.maxSupply < 0) {
+    return { ok: false, reason: "supply must be non-negative" };
+  }
+  if (template.maxSupply !== 0 && template.issuedSupply > template.maxSupply) {
+    return { ok: false, reason: "issued supply is above max" };
+  }
+  if (template.maxSupply === 0) return { ok: true, infinite: true, left: null };
+  return { ok: true, infinite: false, left: template.maxSupply - template.issuedSupply };
+}
+
 export type SchemaResult =
   | { ok: false; reason: string }
   | { ok: true; action: "createschema" | "extendschema"; lines: number };
