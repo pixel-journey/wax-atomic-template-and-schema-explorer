@@ -47,3 +47,13 @@ export function previewSetSchemaTypes(
   const dropped = current.filter((name) => !next.includes(name));
   return { ok: true, written: [...next], dropped };
 }
+
+/** How many current fields would be dropped by a full-replace write. */
+export function droppedCount(
+  current: readonly string[],
+  next: readonly string[],
+): { ok: false; reason: string } | { ok: true; count: number } {
+  const row = previewSetSchemaTypes(current, next);
+  if (!row.ok) return row;
+  return { ok: true, count: row.dropped.length };
+}
