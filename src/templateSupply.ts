@@ -46,3 +46,24 @@ export function previewReduceMax(row: SupplyRow | null, newMaxSupply: number): S
   }
   return { ok: true, action: "redtemplmax", maxSupply: newMaxSupply };
 }
+
+/**
+ * Mints still allowed. maxSupply 0 means infinite, so room is null.
+ * Not a chain read.
+ */
+export function roomToMint(
+  row: SupplyRow | null
+): { ok: false; reason: string } | { ok: true; infinite: boolean; room: number | null } {
+  if (!row) return { ok: false, reason: MISSING };
+  if (!Number.isInteger(row.issuedSupply) || !Number.isInteger(row.maxSupply)) {
+    return { ok: false, reason: "supply must be an integer" };
+  }
+  if (row.issuedSupply < 0 || row.maxSupply < 0) {
+    return { ok: false, reason: "supply must be non-negative" };
+  }
+  if (row.maxSupply !== 0 && row.issuedSupply > row.maxSupply) {
+    return { ok: false, reason: "issued supply is above max" };
+  }
+  if (row.maxSupply === 0) return { ok: true, infinite: true, room: null };
+  return { ok: true, infinite: false, room: row.maxSupply - row.issuedSupply };
+}
