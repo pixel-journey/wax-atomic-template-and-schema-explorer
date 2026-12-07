@@ -57,3 +57,13 @@ export function droppedCount(
   if (!row.ok) return row;
   return { ok: true, count: row.dropped.length };
 }
+
+/** True when a full-replace write keeps every current field (no drops). */
+export function isNoDrop(
+  current: readonly string[],
+  next: readonly string[],
+): { ok: false; reason: string } | { ok: true; noDrop: boolean } {
+  const row = droppedCount(current, next);
+  if (!row.ok) return row;
+  return { ok: true, noDrop: row.count === 0 };
+}
