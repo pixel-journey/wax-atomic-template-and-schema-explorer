@@ -87,3 +87,16 @@ export function isFullDrop(
   if (!row.ok) return row;
   return { ok: true, fullDrop: row.written.length === 0 && row.dropped.length === current.length };
 }
+
+/** True when next is a permutation of current (full keep, order may differ). */
+export function isIdentityWrite(
+  current: readonly string[],
+  next: readonly string[],
+): { ok: false; reason: string } | { ok: true; identity: boolean } {
+  const row = previewSetSchemaTypes(current, next);
+  if (!row.ok) return row;
+  return {
+    ok: true,
+    identity: row.dropped.length === 0 && row.written.length === current.length,
+  };
+}
