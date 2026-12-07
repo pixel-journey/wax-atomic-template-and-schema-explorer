@@ -67,3 +67,13 @@ export function isNoDrop(
   if (!row.ok) return row;
   return { ok: true, noDrop: row.count === 0 };
 }
+
+/** True when the write keeps at least one field and drops at least one. */
+export function isPartialDrop(
+  current: readonly string[],
+  next: readonly string[],
+): { ok: false; reason: string } | { ok: true; partial: boolean } {
+  const row = previewSetSchemaTypes(current, next);
+  if (!row.ok) return row;
+  return { ok: true, partial: row.written.length > 0 && row.dropped.length > 0 };
+}
