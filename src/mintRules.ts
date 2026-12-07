@@ -68,6 +68,12 @@ export function mintsUntilCap(
   return { ok: true, infinite: false, left: template.maxSupply - template.issuedSupply };
 }
 
+/** True when maxSupply is finite and issuedSupply has reached it. */
+export function isCapped(template: MintTemplate): boolean {
+  if (template.maxSupply === 0) return false;
+  return template.issuedSupply >= template.maxSupply;
+}
+
 export type SchemaResult =
   | { ok: false; reason: string }
   | { ok: true; action: "createschema" | "extendschema"; lines: number };
