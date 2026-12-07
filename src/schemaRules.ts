@@ -77,3 +77,13 @@ export function isPartialDrop(
   if (!row.ok) return row;
   return { ok: true, partial: row.written.length > 0 && row.dropped.length > 0 };
 }
+
+/** True when every current field is dropped (written list is empty). */
+export function isFullDrop(
+  current: readonly string[],
+  next: readonly string[],
+): { ok: false; reason: string } | { ok: true; fullDrop: boolean } {
+  const row = previewSetSchemaTypes(current, next);
+  if (!row.ok) return row;
+  return { ok: true, fullDrop: row.written.length === 0 && row.dropped.length === current.length };
+}
