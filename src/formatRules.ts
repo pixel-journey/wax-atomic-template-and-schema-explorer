@@ -59,3 +59,8 @@ export function previewSchemaFormat(lines: readonly FormatLine[]): FormatResult 
 export function vectorFieldCount(lines: readonly FormatLine[]): number {
   return lines.filter((line) => isVectorType(line.type)).length;
 }
+
+/** Count of non-vector lines. Nested vectors are not counted as vectors. */
+export function scalarFieldCount(lines: readonly FormatLine[]): number {
+  return lines.filter((line) => !isVectorType(line.type)).length;
+}
