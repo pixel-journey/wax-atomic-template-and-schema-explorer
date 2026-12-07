@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { droppedCount, previewCreateTemplate, previewSetSchemaTypes } from "./schemaRules";
+import {
+  droppedCount,
+  isNoDrop,
+  previewCreateTemplate,
+  previewSetSchemaTypes,
+} from "./schemaRules";
 
 describe("schema rules", () => {
   it("refuses a template that cannot transfer or burn", () => {
@@ -20,6 +25,8 @@ describe("schema rules", () => {
       dropped: ["rarity"],
     });
     expect(droppedCount(current, next)).toEqual({ ok: true, count: 1 });
+    expect(isNoDrop(current, next)).toEqual({ ok: true, noDrop: false });
     expect(droppedCount(current, current)).toEqual({ ok: true, count: 0 });
+    expect(isNoDrop(current, current)).toEqual({ ok: true, noDrop: true });
   });
 });
