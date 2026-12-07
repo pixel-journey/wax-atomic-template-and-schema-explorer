@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { mintsUntilCap, previewMint } from "./mintRules";
+import { isCapped, mintsUntilCap, previewMint } from "./mintRules";
 
 describe("mintsUntilCap", () => {
   it("8 left under a max of 10, 0 when full, null when infinite", () => {
     const open = { schema: "pixsch", issuedSupply: 2, maxSupply: 10 };
     expect(mintsUntilCap(open)).toEqual({ ok: true, infinite: false, left: 8 });
+    expect(isCapped(open)).toBe(false);
     expect(
       previewMint({
         schemaExists: true,
@@ -17,6 +18,7 @@ describe("mintsUntilCap", () => {
 
     const full = { schema: "pixsch", issuedSupply: 10, maxSupply: 10 };
     expect(mintsUntilCap(full)).toEqual({ ok: true, infinite: false, left: 0 });
+    expect(isCapped(full)).toBe(true);
     expect(
       previewMint({
         schemaExists: true,
@@ -32,5 +34,6 @@ describe("mintsUntilCap", () => {
       infinite: true,
       left: null,
     });
+    expect(isCapped({ schema: "pixsch", issuedSupply: 4, maxSupply: 0 })).toBe(false);
   });
 });
