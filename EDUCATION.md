@@ -2,6 +2,8 @@
 
 **Trust:** `educational-reference`. The pure functions in `src/schemaRules.ts` are tested. The React explorer is not. Nothing here is a broadcast.
 
+HTTP reads of schemas, templates, and assets are [docs/READS.md](docs/READS.md). `src/reads.ts` builds them and does not send them. A schema or template query without `collection_name` is refused. An asset query with neither `owner` nor `collection_name` is refused. `limit` stops at **100**. `page` stops at **20**. `template_id` of `-1` is a mint argument, not a filter. `burned` defaults to false.
+
 Official reading, still live:
 
 - [How-To AtomicAssets](https://docs.wax.io/build/tutorials/howto_atomicassets) on docs.wax.io
@@ -29,16 +31,20 @@ npm test
 
 ## Beginner — the four layers
 
-| Layer | What it is | Official action |
-| --- | --- | --- |
-| Collection | The container. Author, auth list, market fee. | `createcol` |
-| Schema | The attribute dictionary for a collection. | `createschema`, `extendschema`, `setschematyp` |
-| Template | A concrete blueprint: flags, max supply, immutable data. | `createtempl`, `createtempl2`, `settempldata`, `locktemplate`, `redtemplmax`, `deltemplate` |
-| Asset | One minted instance. | `mintasset` |
+| Layer | What it is | Official action | HTTP read, unsent |
+| --- | --- | --- | --- |
+| Collection | The container. Author, auth list, market fee. | `createcol` | Not this file. Collection config is the collection lab. |
+| Schema | The attribute dictionary for a collection. | `createschema`, `extendschema`, `setschematyp` | `GET /atomicassets/v1/schemas` |
+| Template | A concrete blueprint: flags, max supply, immutable data. | `createtempl`, `createtempl2`, `settempldata`, `locktemplate`, `redtemplmax`, `deltemplate` | `GET /atomicassets/v1/templates` |
+| Asset | One minted instance. | `mintasset` | `GET /atomicassets/v1/assets` |
 
 The WAX docs walk the same layers in [Managing AA Templates](https://docs.wax.io/build/tutorials/howto_atomicassets/templates_js). That page still shows `tokens_to_back` on mint. AtomicAssets v2 rejects a non-empty list. Leave it `[]`.
 
+`readsBeforeMint()` is the schema read, then the template read. The asset list is what already exists. It does not tell you whether the next mint would be refused.
+
 ---
+
+The rest of this course is unchanged: template flags, `setschematyp` as a full replace, supply, mint refusals, and attribute bytes. Those functions were not rewritten in the read pass.
 
 ## Intermediate — the two rules this course locks
 
@@ -96,8 +102,9 @@ Pack opening and claim shapes are [wax-drops-and-pack-opening-experience](https:
 
 ## Masterclass — what the explorer does not do
 
+- It does not send the HTTP reads. [docs/READS.md](docs/READS.md) builds them. A chain `get_table_rows` on `atomicassets` is still the wrong tool.
 - It does not read `templates2`. Mutable template data is that table plus `settempldata`.
-- Attribute bytes for the packed types are `previewAttributeBytes` and `previewDataBlob`. `double` and the remaining vectors are not packed. The bytes were not checked on a node.
+- Attribute bytes for the packed types are `previewAttributeBytes` and `previewDataBlob`. The bytes were not checked on a node.
 - Transfer and burn of an already minted asset live in [wax-atomicassets-v2-action-previews](https://github.com/pixel-journey/wax-atomicassets-v2-action-previews).
 
 ### What this course will not teach
@@ -105,3 +112,4 @@ Pack opening and claim shapes are [wax-drops-and-pack-opening-experience](https:
 - A broadcast, a RAM byte refund, or `is_account`
 - `atomicdropsx::claimdrop` (the drops ABI was not verified)
 - That a successful `previewSetSchemaTypes` means the type row would succeed on chain. Ownership of the collection and the authorized editor are not checked.
+- That `wax.api.atomicassets.io` is up, or that a host's own max `limit` is 100. **100** and page **20** are this lab's caps.
