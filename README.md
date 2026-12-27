@@ -1,6 +1,6 @@
 # wax-atomic-template-and-schema-explorer
 
-> **Home for schema, template, mint, and attribute values.** `setschematyp` replaces the whole descriptor array. A template cannot be both non-transferable and non-burnable. `deltemplate` needs zero issued. `locktemplate` sets max to issued. `redtemplmax` only lowers. `mintasset` refuses a full edition, a schema mismatch, any id other than a template or `-1`, and any `tokens_to_back`. Unsigned body: [MINT-SHAPE.md](./MINT-SHAPE.md). `check_format` requires a `name`/`string` line. `bytes` passes that check and then fails serialization. The course is [EDUCATION.md](./EDUCATION.md). Transfer, burn, and mutable-data RAM live in [wax-atomicassets-v2-action-previews](https://github.com/pixel-journey/wax-atomicassets-v2-action-previews). Collection names and fees live in [wax-atomic-collection-config-visualizer](https://github.com/pixel-journey/wax-atomic-collection-config-visualizer). Pack flows live in [wax-drops-and-pack-opening-experience](https://github.com/pixel-journey/wax-drops-and-pack-opening-experience). Holder splits live in [wax-nft-backed-token-unlock-visualizer](https://github.com/pixel-journey/wax-nft-backed-token-unlock-visualizer). Do not open a new micro-repo for a single check that belongs here.
+> **Home for schema, template, mint, and attribute values.** `setschematyp` replaces the whole descriptor array. A template cannot be both non-transferable and non-burnable. `deltemplate` needs zero issued. `locktemplate` sets max to issued. `redtemplmax` only lowers. `mintasset` refuses a full edition, a schema mismatch, any id other than a template or `-1`, and any `tokens_to_back`. Unsigned body: [MINT-SHAPE.md](./MINT-SHAPE.md). Create path: [docs/CREATE-SCHEMA-TEMPLATE.md](./docs/CREATE-SCHEMA-TEMPLATE.md). `check_format` requires a `name`/`string` line. `bytes` passes that check and then fails serialization. The course is [EDUCATION.md](./EDUCATION.md). Transfer, burn, and mutable-data RAM live in [wax-atomicassets-v2-action-previews](https://github.com/pixel-journey/wax-atomicassets-v2-action-previews). Collection names and fees live in [wax-atomic-collection-config-visualizer](https://github.com/pixel-journey/wax-atomic-collection-config-visualizer). Pack flows live in [wax-drops-and-pack-opening-experience](https://github.com/pixel-journey/wax-drops-and-pack-opening-experience). Holder splits live in [wax-nft-backed-token-unlock-visualizer](https://github.com/pixel-journey/wax-nft-backed-token-unlock-visualizer). Do not open a new micro-repo for a single check that belongs here.
 
 **Official sources, still live:**
 - [How-To AtomicAssets](https://docs.wax.io/build/tutorials/howto_atomicassets)
@@ -9,7 +9,7 @@
 - [atomicassets-contract v2.0.0](https://github.com/atomicassets/atomicassets-contract/releases/tag/v2.0.0)
 
 > **Trust Label:** `educational-reference`  
-> **Verification:** The pure functions in `src/schemaRules.ts` / `src/mintRules.ts` / `src/mintShape.ts` are tested (`npm test`). The React explorer is not. See [VERIFICATION-LOG.md](VERIFICATION-LOG.md).
+> **Verification:** The pure functions in `src/schemaRules.ts` / `src/mintRules.ts` / `src/mintShape.ts` / `src/createSchemaTemplate.ts` are tested (`npm test`). The React explorer is not. See [VERIFICATION-LOG.md](VERIFICATION-LOG.md).
 
 The rules below were read from [atomicassets-contract v2.0.0](https://github.com/atomicassets/atomicassets-contract/releases/tag/v2.0.0). On WAX the account is `atomicassets`. Another Antelope chain can deploy the same contract under a different account. This lab does not look that account up, and it does not call `orng.wax`.
 
@@ -109,7 +109,7 @@ We build for long-term participants who treat data models as first-class product
 
 ### Design Decisions
 
-- **Read-mostly explorer** — mutation (create schema/template) is out of scope for the core examples; focus is understanding and validation
+- **Read-mostly explorer** — mutation examples live in `src/createSchemaTemplate.ts` / `mintShape.ts`; the React surface stays explore/validate-first
 - **Pure validation** — format checks run client-side with clear error strings
 - **Honest empty states** — missing schema or template data is explained, not hidden
 
@@ -174,4 +174,4 @@ MIT License
 
 **Pixel Journey** — Educational interfaces for public blockchain infrastructure.
 
-*Last refinement noted here: December 2026 (mintasset unsigned shape).*
+*Last refinement noted here: December 2026 (createschema / createtemplate unsigned shapes).*
