@@ -17,8 +17,10 @@ describe("template mutable data", () => {
     const emplace = previewSetTemplateData(row);
     expect(emplace.ok && emplace.effect).toBe("emplace");
     if (emplace.ok) expect(isWriteEffect(emplace.effect)).toBe(true);
-    expect(previewSetTemplateData({ ...row, hasMutableRow: true }).effect).toBe("modify");
-    expect(previewSetTemplateData({ ...row, hasMutableRow: true, valueCount: 0 }).effect).toBe("erase");
+    const modify = previewSetTemplateData({ ...row, hasMutableRow: true });
+    expect(modify.ok && modify.effect).toBe("modify");
+    const erase = previewSetTemplateData({ ...row, hasMutableRow: true, valueCount: 0 });
+    expect(erase.ok && erase.effect).toBe("erase");
     const unchanged = previewSetTemplateData({ ...row, valueCount: 0 });
     expect(unchanged.ok && unchanged.effect).toBe("unchanged");
     if (unchanged.ok) expect(isWriteEffect(unchanged.effect)).toBe(false);

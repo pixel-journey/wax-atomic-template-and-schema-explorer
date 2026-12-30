@@ -25,10 +25,12 @@ describe("attribute values", () => {
         { name: "alive", kind: "uint", bits: 8, value: 2 },
       ],
     )).toEqual({ ok: false, reason: "Bools need to be provided as an uin8_t that is either 0 or 1" });
-    expect(previewAttributeValues(
+    const ipfs = previewAttributeValues(
       [{ name: "cid", type: "ipfs" }],
       [{ name: "cid", kind: "string", value: "Qm0" }],
-    ).reason).toBe("Error when decoding IPFS string");
+    );
+    expect(ipfs.ok).toBe(false);
+    if (!ipfs.ok) expect(ipfs.reason).toBe("Error when decoding IPFS string");
     expect(previewAttributeValues(
       [{ name: "blob", type: "bytes" }],
       [{ name: "blob", kind: "string", value: "aa" }],

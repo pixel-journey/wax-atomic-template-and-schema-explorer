@@ -16,8 +16,10 @@ jobs:
           node-version: "20"
           cache: npm
       - name: Install
-        run: npm ci || npm install
+        run: npm ci
       - name: Typecheck
-        run: npm run typecheck || npx tsc --noEmit
+        run: npm run typecheck
+      - name: Test
+        run: npm test
       - name: Build
-        run: npm run build || echo "Build optional"
+        run: npm run build
