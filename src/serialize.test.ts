@@ -25,7 +25,10 @@ describe("attribute bytes", () => {
   });
 
   it("keeps the format index when earlier lines are omitted", () => {
-    expect(previewAttributeBytes({ formatIndex: 2, kind: "image", text: "a" }).hex).toBe("060161");
+    expect(previewAttributeBytes({ formatIndex: 2, kind: "image", text: "a" })).toEqual({
+      ok: true,
+      hex: "060161",
+    });
   });
 
   it("concatenates a blob in format order and skips a missing line", () => {
@@ -34,10 +37,15 @@ describe("attribute bytes", () => {
       { name: "alive", kind: "bool", number: 1 },
       { name: "name", kind: "string", text: "Pixal" },
     ])).toEqual({ ok: true, hex: "0405506978616c0501" });
-    expect(previewDataBlob(format, [{ name: "alive", kind: "bool", number: 1 }]).hex).toBe("0501");
-    expect(previewDataBlob(format, [
+    expect(previewDataBlob(format, [{ name: "alive", kind: "bool", number: 1 }])).toEqual({
+      ok: true,
+      hex: "0501",
+    });
+    const unknown = previewDataBlob(format, [
       { name: "name", kind: "string", text: "Pixal" },
       { name: "zeta", kind: "string", text: "z" },
-    ]).reason).toContain("zeta");
+    ]);
+    expect(unknown.ok).toBe(false);
+    if (!unknown.ok) expect(unknown.reason).toContain("zeta");
   });
 });
